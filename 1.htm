@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Zone Converter</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-6 text-center text-indigo-700">Time Zone Converter</h1>
+
+    <!-- Time Input -->
+    <label class="block mb-2 font-semibold">Select Time:</label>
+    <input type="datetime-local" id="inputTime" class="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-indigo-300" />
+
+    <!-- Source Time Zone -->
+    <label class="block mb-2 font-semibold">From Time Zone:</label>
+    <select id="sourceTZ" class="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-indigo-300"></select>
+
+    <!-- Target Time Zone -->
+    <label class="block mb-2 font-semibold">To Time Zone:</label>
+    <select id="targetTZ" class="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-indigo-300"></select>
+
+    <!-- Convert Button -->
+    <button id="convertBtn" class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 mb-4">Convert Time</button>
+
+    <!-- Result -->
+    <div class="text-center">
+      <p class="text-lg font-semibold">Converted Time:</p>
+      <p id="resultTime" class="text-xl mt-2 text-purple-600"></p>
+    </div>
+  </div>
+
+  <script>
+    // List of common time zones
+    const timeZones = [
+      "UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles",
+      "Europe/London", "Europe/Paris", "Europe/Berlin", "Asia/Kolkata", "Asia/Tokyo", "Australia/Sydney"
+    ];
+
+    const sourceTZ = document.getElementById('sourceTZ');
+    const targetTZ = document.getElementById('targetTZ');
+
+    // Populate time zones
+    timeZones.forEach(tz => {
+      sourceTZ.innerHTML += `<option value="${tz}">${tz}</option>`;
+      targetTZ.innerHTML += `<option value="${tz}">${tz}</option>`;
+    });
+
+    document.getElementById('convertBtn').addEventListener('click', () => {
+      const inputTime = document.getElementById('inputTime').value;
+      const fromTZ = sourceTZ.value;
+      const toTZ = targetTZ.value;
+
+      if (!inputTime) {
+        alert("Please select a time to convert!");
+        return;
+      }
+
+      // Convert time using Date object
+      const date = new Date(inputTime);
+      
+      // Convert to UTC first
+      const utc = date.toLocaleString('en-US', { timeZone: 'UTC' });
+
+      // Convert from source timezone to UTC
+      const sourceDate = new Date(date.toLocaleString('en-US', { timeZone: fromTZ }));
+
+      // Convert to target timezone
+      const targetDate = new Date(sourceDate.toLocaleString('en-US', { timeZone: toTZ }));
+
+      // Format result
+      const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit', hour12: false, timeZone: toTZ };
+      const converted = targetDate.toLocaleString('en-US', options);
+
+      document.getElementById('resultTime').innerText = `${converted} (${toTZ})`;
+    });
+  </script>
+</body>
+</html>
